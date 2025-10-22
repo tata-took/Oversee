@@ -1,0 +1,13 @@
+{
+  "name": "oversee-todo-calendar",
+  "version": "1.0.0",
+  "description": "多角的なTodoリストとカレンダー管理ウェブアプリ",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": ["todo", "calendar", "productivity", "task-management"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oversee - Todo & Calendar Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ヘッダー -->
+        <header class="app-header">
+            <h1>Oversee</h1>
+            <div class="header-controls">
+                <button id="addTaskBtn" class="btn btn-primary">+ 新規タスク</button>
+                <button id="todayBtn" class="btn btn-secondary">今日</button>
+            </div>
+        </header>
+
+        <!-- ビュー切り替えタブ -->
+        <nav class="view-tabs">
+            <button class="tab-btn active" data-view="list">リスト</button>
+            <button class="tab-btn" data-view="day">日</button>
+            <button class="tab-btn" data-view="week">週</button>
+            <button class="tab-btn" data-view="month">月</button>
+        </nav>
+
+        <!-- メインコンテンツエリア -->
+        <main class="main-content">
+            <!-- サイドバー（フィルター・カテゴリー） -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>フィルター</h3>
+                    <ul class="filter-list">
+                        <li class="filter-item active" data-filter="all">
+                            <span class="filter-icon">📋</span>
+                            <span>すべて</span>
+                            <span class="count" id="allCount">0</span>
+                        </li>
+                        <li class="filter-item" data-filter="today">
+                            <span class="filter-icon">📅</span>
+                            <span>今日</span>
+                            <span class="count" id="todayCount">0</span>
+                        </li>
+                        <li class="filter-item" data-filter="upcoming">
+                            <span class="filter-icon">🗓️</span>
+                            <span>今後7日間</span>
+                            <span class="count" id="upcomingCount">0</span>
+                        </li>
+                        <li class="filter-item" data-filter="completed">
+                            <span class="filter-icon">✅</span>
+                            <span>完了済み</span>
+                            <span class="count" id="completedCount">0</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>優先度</h3>
+                    <ul class="priority-list">
+                        <li class="priority-item" data-priority="high">
+                            <span class="priority-badge high">高</span>
+                            <span class="count" id="highCount">0</span>
+                        </li>
+                        <li class="priority-item" data-priority="medium">
+                            <span class="priority-badge medium">中</span>
+                            <span class="count" id="mediumCount">0</span>
+                        </li>
+                        <li class="priority-item" data-priority="low">
+                            <span class="priority-badge low">低</span>
+                            <span class="count" id="lowCount">0</span>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- メインビューエリア -->
+            <div class="view-container">
+                <!-- リストビュー -->
+                <div id="listView" class="view active">
+                    <div class="view-header">
+                        <h2>タスク一覧</h2>
+                        <div class="sort-controls">
+                            <select id="sortSelect">
+                                <option value="date">日付順</option>
+                                <option value="priority">優先度順</option>
+                                <option value="title">タイトル順</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="taskList" class="task-list">
+                        <!-- タスクがここに表示される -->
+                    </div>
+                </div>
+
+                <!-- 日ビュー -->
+                <div id="dayView" class="view">
+                    <div class="view-header">
+                        <button id="prevDay" class="nav-btn">←</button>
+                        <h2 id="dayViewDate"></h2>
+                        <button id="nextDay" class="nav-btn">→</button>
+                    </div>
+                    <div id="daySchedule" class="day-schedule">
+                        <div class="time-slots"></div>
+                    </div>
+                </div>
+
+                <!-- 週ビュー -->
+                <div id="weekView" class="view">
+                    <div class="view-header">
+                        <button id="prevWeek" class="nav-btn">←</button>
+                        <h2 id="weekViewDate"></h2>
+                        <button id="nextWeek" class="nav-btn">→</button>
+                    </div>
+                    <div id="weekGrid" class="week-grid">
+                        <!-- 週間カレンダーがここに表示される -->
+                    </div>
+                </div>
+
+                <!-- 月ビュー -->
+                <div id="monthView" class="view">
+                    <div class="view-header">
+                        <button id="prevMonth" class="nav-btn">←</button>
+                        <h2 id="monthViewDate"></h2>
+                        <button id="nextMonth" class="nav-btn">→</button>
+                    </div>
+                    <div id="monthCalendar" class="month-calendar">
+                        <!-- 月間カレンダーがここに表示される -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- タスク追加/編集モーダル -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">新規タスク</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">タイトル *</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">説明</label>
+                    <textarea id="taskDescription" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDate">日付</label>
+                        <input type="date" id="taskDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="taskTime">時刻</label>
+                        <input type="time" id="taskTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">優先度</label>
+                    <select id="taskPriority">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="taskAllDay">
+                        終日イベント
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">キャンセル</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
