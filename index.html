@@ -11,9 +11,16 @@
         <!-- ヘッダー -->
         <header class="app-header">
             <h1>Oversee</h1>
+            <div class="header-search">
+                <input type="text" id="searchInput" placeholder="タスクを検索...">
+            </div>
             <div class="header-controls">
                 <button id="addTaskBtn" class="btn btn-primary">+ 新規タスク</button>
                 <button id="todayBtn" class="btn btn-secondary">今日</button>
+                <button id="themeToggle" class="btn btn-secondary" title="テーマ切り替え">🌙</button>
+                <button id="exportBtn" class="btn btn-secondary" title="エクスポート">📤</button>
+                <button id="importBtn" class="btn btn-secondary" title="インポート">📥</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
             </div>
         </header>
 
@@ -23,6 +30,7 @@
             <button class="tab-btn" data-view="day">日</button>
             <button class="tab-btn" data-view="week">週</button>
             <button class="tab-btn" data-view="month">月</button>
+            <button class="tab-btn" data-view="stats">統計</button>
         </nav>
 
         <!-- メインコンテンツエリア -->
@@ -70,6 +78,13 @@
                             <span class="priority-badge low">低</span>
                             <span class="count" id="lowCount">0</span>
                         </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>カテゴリー <button id="addCategoryBtn" class="add-category-btn">+</button></h3>
+                    <ul id="categoryList" class="category-list">
+                        <!-- カテゴリーがここに表示される -->
                     </ul>
                 </div>
             </aside>
@@ -128,6 +143,43 @@
                         <!-- 月間カレンダーがここに表示される -->
                     </div>
                 </div>
+
+                <!-- 統計ビュー -->
+                <div id="statsView" class="view">
+                    <div class="view-header">
+                        <h2>統計ダッシュボード</h2>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>総タスク数</h3>
+                                <div class="stat-value" id="statTotalTasks">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>完了済み</h3>
+                                <div class="stat-value" id="statCompletedTasks">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>進行中</h3>
+                                <div class="stat-value" id="statActiveTasks">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>完了率</h3>
+                                <div class="stat-value" id="statCompletionRate">0%</div>
+                            </div>
+                        </div>
+                        <div class="stats-charts">
+                            <div class="chart-card">
+                                <h3>優先度別タスク数</h3>
+                                <div id="priorityChart" class="chart"></div>
+                            </div>
+                            <div class="chart-card">
+                                <h3>週間タスク完了数</h3>
+                                <div id="weeklyChart" class="chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -167,13 +219,67 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label for="taskCategory">カテゴリー</label>
+                    <select id="taskCategory">
+                        <option value="">カテゴリーなし</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskTags">タグ（カンマ区切り）</label>
+                    <input type="text" id="taskTags" placeholder="例: 仕事, 重要">
+                </div>
+                <div class="form-group">
+                    <label for="taskRecurrence">繰り返し</label>
+                    <select id="taskRecurrence">
+                        <option value="none">なし</option>
+                        <option value="daily">毎日</option>
+                        <option value="weekly">毎週</option>
+                        <option value="monthly">毎月</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskReminder">リマインダー（分前）</label>
+                    <input type="number" id="taskReminder" placeholder="例: 30" min="0">
+                </div>
+                <div class="form-group">
                     <label>
                         <input type="checkbox" id="taskAllDay">
                         終日イベント
                     </label>
                 </div>
+                <div class="form-group">
+                    <label>サブタスク</label>
+                    <div id="subtaskContainer">
+                        <!-- サブタスクがここに表示される -->
+                    </div>
+                    <button type="button" id="addSubtaskBtn" class="btn btn-secondary btn-sm">+ サブタスク追加</button>
+                </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" id="cancelBtn">キャンセル</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- カテゴリー追加モーダル -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2>カテゴリー追加</h2>
+                <button class="close-btn" id="closeCategoryModal">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label for="categoryName">カテゴリー名 *</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryColor">色</label>
+                    <input type="color" id="categoryColor" value="#4f46e5">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelCategoryBtn">キャンセル</button>
                     <button type="submit" class="btn btn-primary">保存</button>
                 </div>
             </form>
